@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+
 import os
+
 import re
 import stat
 import sys
@@ -61,6 +63,7 @@ def manifest_entries(value: object) -> dict[str, str]:
 
 def main() -> int:
     if not ARCHIVE.is_file():
+
         if os.environ.get("MEMWEAVE_ARCHIVE_OPTIONAL") == "1":
             report = {
                 "status": "withdrawn_pending_sanitized_rebuild",
@@ -76,6 +79,7 @@ def main() -> int:
             print(json.dumps(report, indent=2))
             print("PASS: archive is intentionally withdrawn pending a sanitized rebuild")
             return 0
+
         print(f"FAIL: archive not found: {ARCHIVE}")
         return 1
 

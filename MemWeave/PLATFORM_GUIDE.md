@@ -96,7 +96,6 @@ Model and feature configuration differences remain visible in the separate confi
 
 Legacy registry records are not retroactively upgraded. Re-run them with the updated pipeline if a structured provenance record is required. LoCoMo transfer comparability is a separate question: compare its dataset checksum, conversation set, reader and evaluation protocol before interpreting transfer metrics.
 
-
 ## Browser atomic-evidence audit import
 
 The static workspace exports versioned manual annotations plus selected and top-5 retrieved evidence IDs for five browser policies at 10–50% word-proxy budgets. The memweave browser-audit command validates that export and recomputes retention recall separately from retrieval precision/recall/F1@5. It writes derived metrics and an input/output SHA-256 manifest without copying candidate text into the output directory.
@@ -111,3 +110,4 @@ question-bootstrap percentile intervals, and paired deltas versus rank-only.
 The bootstrap unit is the question, and its intervals are descriptive of the
 annotated question set rather than population-level benchmark confidence
 intervals. Aggregate outputs exclude question text and raw evidence excerpts.
+
