@@ -39,41 +39,47 @@ The repository combines a notebook-led experimental record with an installable P
 
 The results below come from distinct experimental stages and endpoints. They should not be pooled into one score or interpreted as independent replications.
 
-### LongMemEval-S — role-aware evidence retention
+### LongMemEval-S — historical question-conditioned scoring results
+
+<badge>Mechanism not isolated</badge>
+
+**Important correction:** the later “role-aware” feature bundle is question-conditioned. The executed notebook computes TF-IDF cosine similarity between each evaluation question and individual candidate-session messages, then aggregates the similarities separately for user and assistant messages. The reported comparisons therefore pit a question-blind baseline against an augmented scorer that can see the question. They do not isolate the incremental value of role separation, and they are not evidence for query-agnostic memory construction.
 
 <details open>
-<summary><strong>Stage C: regenerated evaluation</strong></summary>
+<summary><strong>Stage C: regenerated historical evaluation</strong></summary>
 
-| Measure | Baseline | Role-aware |
+| Measure | Question-blind baseline | Question-conditioned augmented scorer |
 |---|---:|---:|
 | Budgeted evidence recall | 40.42% | **82.06%** |
 
-- **Absolute improvement:** +41.65 percentage points.
-- **Evaluation:** 235 held-out TEST questions; 235 DEV questions.
-- **Selector:** logistic regression, C = 0.3.
-- **Budget:** 10% of candidate-pool word count (a proxy, not exact tokenizer accounting).
-- **Paired question-bootstrap 95% CI for the gain:** +35.87 to +47.42 percentage points.
-- **Dataset provenance:** pinned LongMemEval-S cleaned revision and SHA-256 are recorded in the [follow-up report](MemWeave/results/followup_2026/README.md).
+- **Observed difference:** +41.65 percentage points; not an estimate of the role-separation effect.
+- **Evaluation:** 235 TEST questions; 235 DEV questions.
+- **Model:** logistic regression, C = 0.3.
+- **Budget:** 10% of candidate-pool word count, not exact tokenizer accounting.
+- **Paired question-bootstrap 95% CI:** +35.87 to +47.42 percentage points for this historical comparison.
+- **Provenance:** pinned revision and SHA-256 in the [follow-up report](MemWeave/results/followup_2026/README.md).
 
-This is a regenerated run, not an independent replication. It is kept separate from Stage B because the two runs produced different role-aware scores.
+This is a regenerated historical run, not independent replication. Stage B and Stage C remain separate records.
 
 </details>
 
 <details>
 <summary><strong>Stage B: earlier locked-test audit</strong></summary>
 
-| Measure | Baseline | Role-aware |
+| Measure | Question-blind baseline | Question-conditioned augmented scorer |
 |---|---:|---:|
 | Budgeted evidence recall | 40.42% | **70.94%** |
 
-- **Absolute improvement:** +30.52 percentage points.
-- **Evaluation:** 235 held-out TEST questions from the same LongMemEval-S evaluation setting.
-- **Paired question-bootstrap 95% CI for the gain:** +25.30 to +35.96 percentage points.
+- **Observed difference:** +30.52 percentage points; not an estimate of the role-separation effect.
+- **Evaluation:** 235 TEST questions in the same LongMemEval-S setting.
+- **Paired question-bootstrap 95% CI:** +25.30 to +35.96 percentage points.
 - **Audit:** out-of-fold score reconstruction matched exactly before locked-test scoring.
 
-Stage B is a separate historical result, not a value to average with Stage C. Its exact source-dataset checksum and privacy-safe per-question export were not preserved in the committed release; see the [Stage B provenance report](MemWeave/results/final_locked_test/data_provenance.md).
+Stage B is a separate historical record. Its exact source-dataset checksum and privacy-safe per-question export were not preserved; see the [Stage B provenance report](MemWeave/results/final_locked_test/data_provenance.md).
 
 </details>
+
+**Required next comparison:** role-partitioned question-to-message similarity must be compared against (1) the same question similarity aggregated over all messages without role splits, and (2) direct question-to-session TF-IDF and BM25 retrieval. The existing LongMemEval test split has already been examined under multiple configurations and should remain exploratory, not be reused for confirmatory tuning. See the [matched-control protocol](MemWeave/docs/research/QUESTION_CONDITIONED_CONTROL_PROTOCOL.md).
 
 ### LoCoMo — frozen cross-dataset transfer
 
@@ -257,7 +263,7 @@ Raw benchmark conversations, questions, answers, and text-bearing intermediate o
 The current evidence supports continued investigation, not a claim that every component is solved.
 
 1. **Stage B/C reconciliation:** explain the difference between the 70.94% and 82.06% LongMemEval role-aware results without conflating runs.
-2. **Mechanism isolation:** the Stage C ablation attributes most of the observed gain to the message-similarity feature group; the independent contribution of every role feature is not established.
+2. **Mechanism isolation:** the final notebook uses question-conditioned TF-IDF similarity to individual messages, split by user/assistant role. The original comparison is against a question-blind baseline, so it does not isolate the benefit of role separation. Matched all-message TF-IDF, session TF-IDF, and BM25 controls remain required.
 3. **External validation:** LoCoMo transfer is promising but covers only ten conversation clusters.
 4. **Reader robustness:** the corrected reader study is exploratory and sensitive to context-packing choices.
 5. **Budget fidelity:** replace word-count proxies with exact tokenizer-based accounting where still used.
@@ -304,6 +310,8 @@ The current evidence supports continued investigation, not a claim that every co
 MemWeave is an ongoing research project and does not yet have a finalized publication citation. Until a manuscript and author list are finalized, cite the repository and identify the work as an ongoing research project.
 
 **Repository:** https://github.com/tishaaaaaaaaa5-sketch/memweavee
+
+**Current claim status:** the historical question-conditioned score is descriptive and exploratory; incremental role-awareness benefit is unestablished. See the [control protocol](MemWeave/docs/research/QUESTION_CONDITIONED_CONTROL_PROTOCOL.md).
 
 ---
 
