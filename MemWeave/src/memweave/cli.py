@@ -13,6 +13,16 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
+def _default_registry_path() -> Path:
+    """Find the common registry locations used from repo-root or MemWeave/ cwd."""
+    root = _repo_root()
+    candidates = [
+        root / "results" / "run_registry.sqlite3",
+        root / "MemWeave" / "results" / "run_registry.sqlite3",
+    ]
+    return next((path for path in candidates if path.is_file()), candidates[0])
+
+
 def _evaluate(config_path: str) -> int:
     config = load_config(config_path)
     root = _repo_root()
@@ -45,6 +55,38 @@ def _run(config_path: str) -> int:
     print(f"Run ID: {result['payload']['run_id']}")
     print(f"Run registry: {result['registry']['path']}")
     return 0
+
+
+
+def _browser_audit(input_path: str, output_dir: str) -> int:
+    from memweave.browser_audit import (
+        load_browser_audit,
+        load_browser_audit_batch,
+        write_browser_audit,
+        write_browser_audit_batch,
+    )
+
+    source = Path(input_path).expanduser().resolve()
+    if source.is_dir():
+        payload = load_browser_audit_batch(sorted(source.glob("*.json")))
+        output = write_browser_audit_batch(payload, output_dir)
+        print(
+            f"Aggregated {payload['question_count']} matched questions over "
+            f"{len(payload['results'])} policy/budget rows."
+        )
+        print("Reported macro means, question-bootstrap 95% CIs and paired deltas vs rank-only.")
+    else:
+        payload = load_browser_audit(source)
+        output = write_browser_audit(payload, output_dir)
+        print(
+            f"Validated {payload['candidate_count']} atomic candidates; "
+            f"{len(payload['results'])} policy/budget rows."
+        )
+        print("Recomputed retention recall and retrieval P/R/F1@5 from exported IDs.")
+    print("This is an atomic-evidence diagnostic, not a LongMemEval or answer-quality result.")
+    print(f"Artifacts: {output}")
+    return 0
+
 
 
 def _runs(args: argparse.Namespace) -> int:
@@ -83,12 +125,22 @@ def main(argv: list[str] | None = None) -> int:
     evaluate.add_argument("--config", required=True, help="YAML artifact-audit configuration")
     run = commands.add_parser("run", help="run the extracted pipeline on local benchmark data")
     run.add_argument("--config", required=True, help="YAML pipeline configuration")
+    browser_audit = commands.add_parser(
+        "browser-audit",
+        help="validate and score a browser atomic-evidence annotation export",
+    )
+    browser_audit.add_argument("--input", required=True, help="One private v2 browser JSON export or a folder containing multiple exports")
+    browser_audit.add_argument("--output-dir", required=True, help="Derived audit artifact directory")
     commands.add_parser("validate", help="validate the default aggregate release")
     commands.add_parser("serve", help="launch the optional Streamlit dashboard")
     runs = commands.add_parser("runs", help="inspect the local experiment run registry")
     runs.add_argument(
         "--registry",
+
         default=str(_repo_root() / "results" / "run_registry.sqlite3"),
+
+        default=str(_default_registry_path()),
+
         help="SQLite registry path (default: results/run_registry.sqlite3)",
     )
     run_commands = runs.add_subparsers(dest="runs_command", required=True)
@@ -102,6 +154,8 @@ def main(argv: list[str] | None = None) -> int:
             return _evaluate(args.config)
         if args.command == "run":
             return _run(args.config)
+        if args.command == "browser-audit":
+            return _browser_audit(args.input, args.output_dir)
         if args.command == "validate":
             return _evaluate(str(_repo_root() / "MemWeave" / "configs" / "role_aware.yaml"))
         if args.command == "runs":
