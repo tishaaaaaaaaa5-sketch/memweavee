@@ -103,3 +103,94 @@ def pool_rows(question: dict, pool: str) -> list[dict]:
     else:
         raise ValueError(f"unknown candidate pool: {pool}")
     return [row for row in question["rows"] if row["kind"] in keep]
+
+
+
+QUESTION_CONDITIONED_MESSAGE_FEATURES = (
+    "user_max_sim",
+    "user_top3_sim",
+    "assistant_max_sim",
+    "assistant_top3_sim",
+    "log_user_msgs",
+    "log_assistant_msgs",
+)
+
+
+def build_question_conditioned_message_features(
+    question: str,
+    candidate_sessions: list[list[dict]],
+    *,
+    max_features: int | None = 20_000,
+) -> np.ndarray:
+    """Build the six notebook-era question-conditioned message features.
+
+    Each message is a separate TF-IDF document. The question is the first
+    document; cosine similarity is computed from it to every candidate
+    message, then max/top-three means and message counts are aggregated by
+    user/assistant role per candidate session.
+
+    This is deliberately query-conditioned scoring, not query-agnostic
+    memory-construction feature extraction. The vectorizer is fitted to the
+    question and messages supplied for this one query, matching the original
+    notebook procedure. This helper reproduces feature construction only;
+    it does not reproduce model fitting, candidate selection, or benchmark
+    evaluation.
+    """
+    if not isinstance(question, str):
+        raise TypeError("question must be a string")
+    if not candidate_sessions:
+        raise ValueError("at least one candidate session is required")
+    if max_features is not None and max_features < 1:
+        raise ValueError("max_features must be positive or None")
+
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
+    messages = [
+        message
+        for session in candidate_sessions
+        for message in session
+    ]
+    documents = [question] + [
+        str(message.get("content", "")) for message in messages
+    ]
+    try:
+        vectorizer = TfidfVectorizer(
+            lowercase=True,
+            stop_words="english",
+            ngram_range=(1, 2),
+            sublinear_tf=True,
+            max_features=max_features,
+        )
+        matrix = vectorizer.fit_transform(documents)
+        similarities = cosine_similarity(matrix[0:1], matrix[1:]).ravel()
+    except ValueError:
+        similarities = np.zeros(len(messages), dtype=float)
+
+    output = np.zeros((len(candidate_sessions), 6), dtype=np.float32)
+    cursor = 0
+    for row, session in enumerate(candidate_sessions):
+        user_scores: list[float] = []
+        assistant_scores: list[float] = []
+        user_count = 0
+        assistant_count = 0
+        for message in session:
+            similarity = float(similarities[cursor])
+            cursor += 1
+            role = message.get("role", "UNKNOWN")
+            if role == "user":
+                user_scores.append(similarity)
+                user_count += 1
+            elif role == "assistant":
+                assistant_scores.append(similarity)
+                assistant_count += 1
+
+        output[row] = (
+            max(user_scores, default=0.0),
+            float(np.mean(sorted(user_scores, reverse=True)[:3])) if user_scores else 0.0,
+            max(assistant_scores, default=0.0),
+            float(np.mean(sorted(assistant_scores, reverse=True)[:3])) if assistant_scores else 0.0,
+            np.log1p(user_count),
+            np.log1p(assistant_count),
+        )
+    return output

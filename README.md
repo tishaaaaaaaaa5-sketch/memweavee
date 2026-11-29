@@ -1,299 +1,507 @@
 # MemWeave
 
 <p align="center">
-  <strong>Evidence-centred memory for long-horizon conversational systems</strong><br/>
-  <em>Retaining the right conversational evidence under constrained memory budgets.</em>
+  <strong>Evidence-aware memory for long-horizon conversational systems</strong><br>
+  Preserve the conversational evidence that makes future questions answerable — under an explicit memory budget.
 </p>
 
 <p align="center">
-  <a href="https://github.com/tishaaaaaaaaa5-sketch/memweavee"><img src="https://img.shields.io/badge/Project-Research%20Code-6f42c1?style=for-the-badge" alt="Research code"/></a>
-  <img src="https://img.shields.io/badge/Focus-Long--horizon%20memory-2563eb?style=for-the-badge" alt="Long-horizon memory"/>
-  <img src="https://img.shields.io/badge/Evaluation-Multi--benchmark-0f766e?style=for-the-badge" alt="Multi-benchmark evaluation"/>
-  <img src="https://img.shields.io/badge/Status-Active%20research-orange?style=for-the-badge" alt="Active research"/>
+  <a href="https://tishaaaaaaaaa5-sketch.github.io/memweavee/">Live project</a> ·
+  <a href="https://tishaaaaaaaaa5-sketch.github.io/memweavee/research.html">Research portal</a> ·
+  <a href="https://tishaaaaaaaaa5-sketch.github.io/memweavee/workspace.html">Interactive workspace</a> ·
+  <a href="MemWeave/README.md">Technical guide</a>
 </p>
 
 <p align="center">
-  <a href="#headline-results">Results</a> ·
-  <a href="#what-is-memweave">Research</a> ·
-  <a href="#method-and-system-design">Method</a> ·
-  <a href="#experiments-and-evidence">Experiments</a> ·
-  <a href="#reproducibility">Reproducibility</a> ·
-  <a href="#research-roadmap">Roadmap</a>
+  <a href="https://github.com/tishaaaaaaaaa5-sketch/memweavee/actions/workflows/memweave-platform-ci.yml"><img src="https://github.com/tishaaaaaaaaa5-sketch/memweavee/actions/workflows/memweave-platform-ci.yml/badge.svg" alt="MemWeave platform CI"></a>
+  <a href="https://github.com/tishaaaaaaaaa5-sketch/memweavee/actions/workflows/pages.yml"><img src="https://github.com/tishaaaaaaaaa5-sketch/memweavee/actions/workflows/pages.yml/badge.svg" alt="GitHub Pages deployment"></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10 or newer">
+  <img src="https://img.shields.io/badge/Research-Active-6f42c1" alt="Active research">
 </p>
 
 ---
 
-## The problem
+## Overview
 
-Conversational assistants accumulate far more history than they can reliably keep in an active context window. A useful memory system therefore needs to do more than summarize or store old messages: it must decide **which evidence to preserve**, retrieve the right evidence when a future question arrives, and do so within an explicit resource budget.
+Long-running conversations contain more information than a system can keep in its active context indefinitely. Summarizing everything is not enough: a memory system must decide **which evidence to preserve**, retrieve the right evidence for a later question, and respect a finite storage budget.
 
-**MemWeave** is a research project investigating evidence-aware, budget-constrained memory retention and retrieval for long-horizon conversations. It studies how conversational structure, message roles, relevance signals, and retention policies affect the evidence available to answer later questions.
+**MemWeave** is a research project investigating evidence-aware memory retention and retrieval for long-horizon conversational systems. It studies session-level retention policies, conversational and message-role features, budget-constrained selection, retrieval, and downstream reader performance.
 
 The central research question is:
 
-> **When a conversational system cannot retain its entire history, how should it select and organize memory so that future questions remain answerable?**
+> **When a conversational system cannot retain its entire history, which evidence should it preserve so that future questions remain answerable?**
 
-The project combines benchmark experiments, controlled reconstruction, feature diagnostics, cross-dataset transfer, downstream reader evaluation, and reproducibility audits. It also develops a proposed failure-analysis direction, MFAR, for diagnosing where evidence is lost across a memory pipeline.
 
-## Headline results
+The repository combines a notebook-led experimental record with an installable Python research package, audit utilities, automated tests, and a static browser-based research workspace.
 
-The strongest current results are presented below with their evaluation scope. They are **not one pooled leaderboard**: the LongMemEval stages use distinct runs, while LoCoMo and Long-MT-Bench+ provide separate transfer and downstream-reader evidence.
+> **Scope note:** MemWeave is a research platform and prototype, not a production-ready hosted memory service. The browser workspace uses transparent heuristics; it is not the trained selector used in the benchmark experiments.
+
+## Research results
+
+The results below come from distinct experimental stages and endpoints. They should not be pooled into one score or interpreted as independent replications.
+
+### LongMemEval-S — role-aware evidence retention
 
 <details open>
-<summary><strong>LongMemEval-S — regenerated role-aware evaluation</strong></summary>
+<summary><strong>Stage C: regenerated evaluation</strong></summary>
 
-| Measure | Baseline | Role-aware |
-|---|---:|---:|
-| Budgeted evidence recall | 40.42% | **82.06%** |
+The repository combines a notebook-led experimental record with an installable Python research package, audit utilities, automated tests, and a static browser-based research workspace.
 
-- **Absolute gain:** +41.65 percentage points
-- **Test set:** 235 questions; 235-question DEV split
-- **Model:** logistic regression, C = 0.3
-- **Selection budget:** 10% of pool word count (a proxy, not an exact tokenizer budget)
-- **Paired bootstrap 95% CI for gain:** +35.87 to +47.42 percentage points
+> **Scope note:** MemWeave is a research platform and prototype, not a production-ready hosted memory service. The browser workspace uses transparent heuristics; it is not the trained selector used in the benchmark experiments.
 
-This is the regenerated Stage C run. It is distinct from the earlier Stage B result (70.94% role-aware recall). Both are preserved rather than silently overwriting one another; a controlled reconstruction investigates their difference.
+## Research results
+
+The results below come from distinct experimental stages and endpoints. They should not be pooled into one score or interpreted as independent replications.
+
+
+### LongMemEval-S — historical question-conditioned scoring results
+
+
+- **Absolute improvement:** +41.65 percentage points.
+- **Evaluation:** 235 held-out TEST questions; 235 DEV questions.
+- **Selector:** logistic regression, C = 0.3.
+- **Budget:** 10% of candidate-pool word count (a proxy, not exact tokenizer accounting).
+- **Paired question-bootstrap 95% CI for the gain:** +35.87 to +47.42 percentage points.
+- **Dataset provenance:** pinned LongMemEval-S cleaned revision and SHA-256 are recorded in the [follow-up report](MemWeave/results/followup_2026/README.md).
+
+This is a regenerated run, not an independent replication. It is kept separate from Stage B because the two runs produced different role-aware scores.
 
 </details>
 
 <details>
-<summary><strong>LoCoMo — frozen cross-dataset transfer</strong></summary>
+<summary><strong>Stage B: earlier locked-test audit</strong></summary>
 
-The LongMemEval-trained selectors were frozen before evaluation on LoCoMo; LoCoMo was not used to fit or tune the models.
+| Measure | Baseline | Role-aware |
+|---|---:|---:|
+| Budgeted evidence recall | 40.42% | **70.94%** |
+
+- **Absolute improvement:** +30.52 percentage points.
+- **Evaluation:** 235 held-out TEST questions from the same LongMemEval-S evaluation setting.
+- **Paired question-bootstrap 95% CI for the gain:** +25.30 to +35.96 percentage points.
+- **Audit:** out-of-fold score reconstruction matched exactly before locked-test scoring.
+
+Stage B is a separate historical result, not a value to average with Stage C. Its exact source-dataset checksum and privacy-safe per-question export were not preserved in the committed release; see the [Stage B provenance report](MemWeave/results/final_locked_test/data_provenance.md).
+
+</details>
+
+
+<badge>Mechanism not isolated</badge>
+
+**Important correction:** the later “role-aware” feature bundle is question-conditioned. The executed notebook computes TF-IDF cosine similarity between each evaluation question and individual candidate-session messages, then aggregates the similarities separately for user and assistant messages. The reported comparisons therefore pit a question-blind baseline against an augmented scorer that can see the question. They do not isolate the incremental value of role separation, and they are not evidence for query-agnostic memory construction.
+
+<details open>
+<summary><strong>Stage C: regenerated historical evaluation</strong></summary>
+
+| Measure | Question-blind baseline | Question-conditioned augmented scorer |
+|---|---:|---:|
+| Budgeted evidence recall | 40.42% | **82.06%** |
+
+- **Observed difference:** +41.65 percentage points; not an estimate of the role-separation effect.
+- **Evaluation:** 235 TEST questions; 235 DEV questions.
+- **Model:** logistic regression, C = 0.3.
+- **Budget:** 10% of candidate-pool word count, not exact tokenizer accounting.
+- **Paired question-bootstrap 95% CI:** +35.87 to +47.42 percentage points for this historical comparison.
+- **Provenance:** pinned revision and SHA-256 in the [follow-up report](MemWeave/results/followup_2026/README.md).
+
+This is a regenerated historical run, not independent replication. Stage B and Stage C remain separate records.
+
+</details>
+
+<details>
+<summary><strong>Stage B: earlier locked-test audit</strong></summary>
+
+| Measure | Question-blind baseline | Question-conditioned augmented scorer |
+|---|---:|---:|
+| Budgeted evidence recall | 40.42% | **70.94%** |
+
+- **Observed difference:** +30.52 percentage points; not an estimate of the role-separation effect.
+- **Evaluation:** 235 TEST questions in the same LongMemEval-S setting.
+- **Paired question-bootstrap 95% CI:** +25.30 to +35.96 percentage points.
+- **Audit:** out-of-fold score reconstruction matched exactly before locked-test scoring.
+
+Stage B is a separate historical record. Its exact source-dataset checksum and privacy-safe per-question export were not preserved; see the [Stage B provenance report](MemWeave/results/final_locked_test/data_provenance.md).
+
+</details>
+
+**Required next comparison:** role-partitioned question-to-message similarity must be compared against (1) the same question similarity aggregated over all messages without role splits, and (2) direct question-to-session TF-IDF and BM25 retrieval. The existing LongMemEval test split has already been examined under multiple configurations and should remain exploratory, not be reused for confirmatory tuning. See the [matched-control protocol](MemWeave/docs/research/QUESTION_CONDITIONED_CONTROL_PROTOCOL.md).
+
+
+### LoCoMo — frozen cross-dataset transfer
 
 | Speaker-role orientation | Baseline macro recall | Role-aware macro recall |
 |---|---:|---:|
 | speaker_a as user | 9.35% | **61.69%** |
 | speaker_b as user | 9.35% | **61.65%** |
 
-- **Evaluation scope:** 10 conversations and 1,536 questions per orientation
-- **Conversation-cluster bootstrap intervals** for the role-aware gain were positive in both orientations.
+- **Scope:** 10 conversation clusters and 1,536 questions per orientation.
+- The selectors were trained on LongMemEval and frozen before LoCoMo evaluation; LoCoMo was not used for fitting or tuning.
+- Conversation-cluster bootstrap intervals were positive in both orientations.
 
-This is meaningful cross-dataset transfer evidence, but not definitive independent replication: the evaluation contains only ten conversation clusters, and speaker-role mapping and evidence-annotation alignment remain audit considerations.
+This is encouraging transfer evidence, but ten conversation clusters are not enough to establish broad generalization. The two role orientations are sensitivity analyses, not independent replications. See the [Stage C follow-up report](MemWeave/results/followup_2026/README.md).
 
-</details>
+### LoCoMo — exploratory downstream reader evaluation
 
-<details>
-<summary><strong>Downstream reader evaluation — LoCoMo</strong></summary>
+A corrected FLAN-T5-small evaluation tested whether selected memory also helps a fixed reader answer questions.
 
-The project went beyond evidence recall and evaluated whether selected evidence helps a fixed reader produce better answers.
+| Measure | Baseline | Role-aware |
+|---|---:|---:|
+| Token F1 | 0.1015 | **0.2057** |
+| Exact match | 0.035 | **0.080** |
 
-- FLAN-T5-small and FLAN-T5-base reader evaluations were completed.
-- The reported small-reader comparison covered 200 questions across 10 conversations; paired conversation-cluster bootstrap analysis reported a **+0.1401 token-F1** improvement for role-aware selection.
-- The reader experiments use evidence-aware span packing and explicit storage budgets.
+- **Scope:** 200 questions across 10 conversation clusters.
+- **Paired conversation-cluster bootstrap CI for token-F1 improvement:** +0.0507 to +0.1586.
+- The corrected prompt audit verified that all 800 generated method prompts preserved the full question and remained within the 512-token input limit.
 
-These are exploratory downstream results on a small number of conversation clusters. LoCoMo had already been used for selector-transfer analysis, so this is not an untouched independent confirmation.
+This is exploratory evidence for one reader, one sample, and one context-packing configuration. All memory-method contexts were shortened to fit the reader window; later packing-policy diagnostics show that answer quality is sensitive to how retrieved sessions are packed. It is not a general claim about answer quality across models or datasets. See the [corrected reader-QA report](MemWeave/results/followup_2026/LOCOMO_END_TO_END_READER_QA_INITIAL_RESULTS.md).
 
-</details>
+### How to interpret these metrics
 
-<details>
-<summary><strong>Long-MT-Bench+ — span-budget evaluation</strong></summary>
+- **Evidence recall** measures whether annotated evidence is retained or recovered. It is not answer accuracy.
+- **Reader token F1 and exact match** measure lexical overlap with reference answers. They do not fully measure semantic correctness, grounding, or hallucination.
+- **Word-count budgets** are proxies for token budgets unless a report explicitly specifies tokenizer-based accounting.
+- **Stage B and Stage C** are separate runs on the same benchmark setting, not independent replications.
 
-- **Evaluation scope:** 288 questions across 11 conversations.
-- **Role-aware token F1:** 0.1443
-- **Baseline token F1:** 0.0823
-
-This adds a second downstream evaluation setting. The sample remains conversation-clustered and should be interpreted as supporting evidence, not a broad generalization guarantee.
-
-</details>
-
-### Results at a glance
-
-| Evaluation | Scope | Main reported outcome |
-|---|---|---|
-| LongMemEval-S, Stage B | 235 held-out questions | 40.42% → 70.94% evidence recall |
-| LongMemEval-S, Stage C | Separate regenerated 235-question test | 40.42% → **82.06%** evidence recall |
-| LoCoMo frozen transfer | 10 conversations; 1,536 questions | 9.35% → **61.69%** macro recall in one role orientation |
-| LoCoMo reader QA | 200 questions; 10 conversations per reader | FLAN-T5-small paired token-F1 gain: +0.1401 |
-| Long-MT-Bench+ | 288 questions; 11 conversations | Token F1: 0.0823 → **0.1443** |
-
-**Metric discipline:** evidence recall measures whether annotated evidence is retrieved. It is not the same as answer accuracy, factuality, or end-to-end assistant quality. Reader metrics are reported separately for that reason.
-
-## What is MemWeave?
-
-MemWeave studies a memory pipeline in which conversational history is transformed into a constrained, traceable evidence store.
-
-Its research focus includes:
-
-- **Conversation structure:** representing user and assistant messages and their relationships.
-- **Evidence relevance:** identifying history likely to support future questions.
-- **Retention under budgets:** selecting a limited subset of sessions or evidence.
-- **Retrieval quality:** measuring whether required evidence can be recovered.
-- **Downstream utility:** testing whether selected evidence improves a fixed reader's answers.
-- **Failure analysis:** making missing or unobservable pipeline stages explicit rather than guessing what happened.
-
-### Research principles
-
-| Principle | What it means in MemWeave |
-|---|---|
-| Evidence over summary volume | Preserve information that can support future questions, not simply more text |
-| Explicit resource constraints | Evaluate retention under declared memory budgets |
-| Traceability | Keep results tied to source data, configurations, and evaluation artifacts |
-| Stage separation | Distinguish retention, retrieval, and answer-generation outcomes |
-| Controlled comparison | Compare configurations on aligned evaluation data |
-| Honest uncertainty | Report confidence intervals, limitations, and unresolved discrepancies |
+For the complete experimental record, start with the [results index](MemWeave/results/README.md).
 
 ## Method and system design
 
-The research pipeline separates memory construction from evaluation so that performance changes can be investigated rather than hidden inside one end-to-end score.
+MemWeave separates the memory pipeline into stages so that each outcome can be measured and audited independently.
 
-```mermaid
+~~~mermaid
 flowchart TD
-    A["Long conversation history"] --> B["Trace and message processing"]
+    A["Conversation history"] --> B["Message and session processing"]
     B --> C["Candidate evidence representation"]
-    C --> D["Relevance and role-aware features"]
+    C --> D["Feature extraction and relevance scoring"]
     D --> E["Budget-constrained retention"]
     E --> F["Question-conditioned retrieval"]
-    F --> G["Evidence selection / span packing"]
+    F --> G["Context selection and packing"]
     G --> H["Fixed downstream reader"]
-    H --> I["Evaluation and error analysis"]
-
-    I --> J["Evidence recall"]
-    I --> K["Reader quality"]
+    H --> I["Evaluation and audit"]
+    I --> J["Evidence retention / recall"]
+    I --> K["Reader answer quality"]
     I --> L["Budget utilization"]
-    I --> M["Provenance and audit"]
-    M -. "Controlled follow-up" .-> D
-    M -. "Failure analysis" .-> E
-```
+    I --> M["Provenance and error analysis"]
+~~~
 
 ### Evaluation layers
 
-1. **Retention:** Which conversations or evidence units survive the memory budget?
-2. **Retrieval:** Does the retained memory contain the evidence needed for a held-out question?
-3. **Context construction:** Can relevant evidence be packed into a reader's context budget?
-4. **Downstream answering:** Does the selected evidence improve a fixed reader's output?
-5. **Audit:** Can the reported outcome be traced to a specific dataset revision, configuration, and artifact?
+1. **Candidate construction:** transform conversation history into auditable candidate units.
+2. **Retention:** choose which sessions or evidence units survive a declared budget.
+3. **Retrieval:** recover evidence relevant to a later question from retained memory.
+4. **Context construction:** fit selected evidence into a reader's input window.
+5. **Downstream answering:** evaluate a fixed reader separately from retrieval metrics.
+6. **Audit:** connect results to code, data provenance, configuration, and derived artifacts.
 
-This separation is central to the project's claims. A gain at one layer does not automatically establish a gain at every later layer.
 
-## Experiments and evidence
+A result at one stage does not automatically establish an improvement at later stages.
 
-### 1. LongMemEval role-aware features
+## What is implemented
 
-The role-aware follow-up augments the baseline feature set with message-role and conversation-structure signals. The held-out Stage B run reported 70.94% budgeted evidence recall; a later regenerated Stage C run reported 82.06%.
-
-The two runs are deliberately retained as separate records. A controlled reconstruction compared their implementation choices on the same 235-question test set:
-
-| Reconstructed condition | Mean evidence recall |
-|---|---:|
-| Baseline | 40.42% |
-| Raw role features, 20k vocabulary | 70.94% |
-| Raw role features, unlimited vocabulary | 68.46% |
-| Z-score role features, 20k vocabulary | 82.70% |
-| Z-score role features, unlimited vocabulary | 82.06% |
-
-The factorial contrasts reported in that reconstruction were:
-
-- **Feature scaling:** +12.68 pp for z-score scaling versus raw features (95% paired-question bootstrap CI: +8.66 to +16.90 pp).
-- **Vocabulary cap:** −1.56 pp for the 20k cap versus unlimited vocabulary (95% CI: −2.62 to −0.67 pp).
-- **Message filtering:** zero observed effect in this population; all audited messages already met the filter conditions.
-
-These contrasts describe the tested reconstruction, not universal properties of the methods. The reconstruction also does not prove exactly which historical code state generated the original Stage B and Stage C artifacts.
-
-### 2. Feature ablation and interpretation
-
-The Stage C group ablation indicates that the **message-similarity feature group accounts for most of the observed gain** in that run. The user-message and assistant-message groups show much smaller effects after correction; individual leave-one-feature-out effects are not sufficient to claim that every role feature contributes independently.
-
-This matters for interpretation: the measured improvement should not be attributed solely to role-awareness. Stronger question-to-message similarity signals may explain a substantial part of the gain. The current evidence motivates more targeted mechanism-isolation experiments.
-
-### 3. Cross-dataset transfer and reader studies
-
-The frozen LoCoMo transfer evaluation tests whether a selector trained on LongMemEval carries over to another conversational dataset without fitting or tuning on LoCoMo. The reader studies then test downstream utility using fixed FLAN-T5 readers and evidence-aware context packing.
-
-Long-MT-Bench+ adds another span-budget setting. Together, these studies broaden the evaluation beyond a single LongMemEval recall result, while their limited conversation-cluster counts keep the conclusions appropriately provisional.
-
-### 4. Original query-agnostic retention study
-
-The earlier v2.0–v2.3 line of work investigates query-agnostic session retention. Its corrected v2.3 analysis found that the advantage over the strongest simple heuristic was small and sensitivity-dependent. That result is preserved as part of the research history rather than presented as robust superiority.
-
-## Research lineage
-
-MemWeave has evolved through related but distinct experimental stages:
-
-| Stage | Focus | How to interpret it |
+| Component | Current capability | Research status |
 |---|---|---|
-| v2.0–v2.3 | Query-agnostic retention and benchmark audit | Earlier baseline; corrected result is cautious and sensitivity-dependent |
-| Stage B | Role-aware LongMemEval locked-test run | Historical 70.94% role-aware recall |
-| Stage C | Regenerated LongMemEval run, feature ablation, LoCoMo transfer | Separate 82.06% result with pinned dataset provenance |
-| Stage B/C reconstruction | Controlled comparison of scaling, vocabulary cap, and filtering | Explains implementation contrasts within the reconstructed pipeline |
-| Reader studies | LoCoMo FLAN-T5-small/base and Long-MT-Bench+ | Downstream answer-quality evidence under explicit context budgets |
-| MFAR design | Memory Failure-Aware Retrieval | Proposed diagnostic framework; not yet validated end-to-end |
+| Notebook experiments | Historical query-agnostic studies, role-aware evaluation, ablations, transfer and reader analyses | Executed studies with stage-specific limitations |
+| Python package | Installable package, CLI, configuration loading, experiment runner and run registry | Research tooling; extracted pipeline is not a full replacement for the canonical notebooks |
+| Evaluation utilities | Aggregate-artifact validation, metric helpers, provenance checks and browser annotation audits | Component-level validation |
+| Streamlit dashboard | Read-only aggregate results and local run-history inspection | Research dashboard |
+| FastAPI endpoints | Read-only research-result endpoints and optional local workspace API | Local-development capability; not deployed as a public backend |
+| Browser workspace | Transcript ingestion, heuristic retention, lexical retrieval, local persistence and JSON backup/import | Application prototype; not the trained research selector |
+| MFAR | Failure taxonomy, trace schema, retention adapter and runtime instrumentation components | Proposed framework with partial tooling; not validated end-to-end |
+| MW-ECS | Evidence-coverage selection objective and research specification | Proposed objective; implementation and empirical validation remain pending |
 
-For the full technical record, see the [research-branch project guide](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/README.md), [Stage C report](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/results/followup_2026/README.md), and [Stage B/C reconstruction report](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/results/stage_bc_2026-11-26/README.md).
+The [technical guide](MemWeave/README.md), [platform guide](MemWeave/PLATFORM_GUIDE.md), and [web application guide](MemWeave/WEB_APP_GUIDE.md) document the exact scope of each component.
 
-## MFAR: the next research direction
+## Quick start
 
-**Memory Failure-Aware Retrieval (MFAR)** is a proposed framework for diagnosing where a memory pipeline loses useful evidence. It distinguishes potential failure points across construction, retention, retrieval, and answering, with the goal of linking observable traces to targeted interventions under resource constraints.
+### Requirements
 
-MFAR is currently a **research design and instrumentation effort**, not a validated end-to-end method. The existing retention adapter can represent partial retention traces; it does not manufacture observations for retrieval or answer-generation stages that were not instrumented.
+- Python 3.10 or newer.
+- Git.
+- Optional: Streamlit for the dashboard; FastAPI and Uvicorn for the API.
 
-The proposal defines research questions, falsifiable hypotheses, a trace schema, observability requirements, and an evaluation plan. Its next empirical gate is a real instrumented pipeline run with event-lineage, coverage, privacy, and output-equivalence checks.
+### Install the research package
 
-See the [MFAR algorithm design](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/docs/research/MFAR_ALGORITHM_DESIGN.md).
+From the repository root:
 
-## Reproducibility
+~~~bash
+python -m pip install -e "MemWeave[dev,research]"
+~~~
 
-Reproducibility is treated as part of the research, not as a badge or a claim inferred from a passing notebook cell.
+Run the package tests:
 
-The Stage C follow-up records immutable dataset revisions and SHA-256 checksums for LongMemEval-S and LoCoMo. Its final notebook audit reported **54 PASS, 3 WARNING, 0 FAIL**. Those checks validate the implemented artifact checks; they do not establish an independent rerun or resolve every evaluator-mapping question.
+~~~bash
+pytest MemWeave/tests
+~~~
 
-The controlled Stage B/C reconstruction additionally cross-checked derived-artifact checksums, candidate-level recall, and selected-candidate traces. The artifact ZIP integrity check passed, but a ZIP integrity check is not a complete independent release audit.
+Check the installed command:
 
-### Reproduction guidance
+~~~bash
+memweave --version
+~~~
 
-- Use the canonical notebook sequence and a clean runtime.
-- Preserve the exact notebook revision, dataset revision and checksum, split, feature schema, hyperparameters, budget definition, and package versions.
-- Keep Stage B and Stage C outputs separate.
-- Recompute results from source data when making a replication claim; artifact-consistency checks alone are not a fresh experiment.
-- Do not commit raw conversation histories, answers, or session text. Publish only privacy-safe derived artifacts permitted by dataset terms.
+### Validate the committed aggregate results
 
-The research branch contains the expanded notebook index, run manifests, audit reports, and supporting result documentation. Start with the [reproducibility audit](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/docs/reproducibility/REPRODUCIBILITY_AUDIT.md).
+~~~bash
+python MemWeave/scripts/validate_release.py
+~~~
 
-## Limitations and responsible interpretation
+Or use the CLI configuration:
 
-The project has substantial experimental breadth, but several constraints remain important:
+~~~bash
+memweave evaluate --config MemWeave/configs/role_aware.yaml
+~~~
 
-- The Stage B and Stage C LongMemEval headline results differ and must remain separately attributed.
-- The research process was iterative rather than preregistered.
-- Question-level bootstrap intervals may understate uncertainty when questions share conversations; conversation-cluster inference is used in the transfer and reader analyses where reported.
-- LoCoMo and Long-MT-Bench+ evaluations contain relatively few conversation clusters.
-- Evidence recall is not equivalent to end-to-end answer correctness.
-- The 10% LongMemEval selection budget uses word count as a proxy, not exact tokenizer accounting.
-- Feature ablation suggests similarity signals explain much of the gain; the independent contribution of every role feature is not established.
-- MFAR is not yet validated end-to-end, and missing pipeline-stage observations must remain explicitly unobserved.
+**Important:** this command audits the consistency of committed aggregate artifacts. It does not retrain the selector, download benchmark data, recreate missing per-question predictions, or constitute an independent reproduction.
 
-These limitations are not hidden in the headline. They define the next experiments needed to make the conclusions stronger.
+### Launch the optional dashboard
 
-## Research roadmap
+~~~bash
+python -m pip install -e "MemWeave[dev,dashboard,research]"
+memweave serve
+~~~
 
-| Priority | Direction | Objective |
+### Run the optional local API
+
+~~~bash
+python -m pip install -e "MemWeave[api]"
+uvicorn api.app:app --app-dir MemWeave --reload
+~~~
+
+The API and dashboard run locally; GitHub Pages hosts only the static website. See the [platform guide](MemWeave/PLATFORM_GUIDE.md) for commands, endpoints, and run-registry details.
+
+## Interactive project
+
+The public website provides two complementary entry points:
+
+- **[Research portal](https://tishaaaaaaaaa5-sketch.github.io/memweavee/research.html):** research overview, experiment history, results, limitations, and an interactive selection-mechanism explorer.
+- **[Browser workspace](https://tishaaaaaaaaa5-sketch.github.io/memweavee/workspace.html):** paste a transcript, inspect heuristic retention decisions, search retained evidence, and export or import a JSON backup.
+
+The workspace stores its data in the visitor's browser. It does not upload conversation content to a MemWeave server. Its scoring and retrieval are transparent heuristics, not the trained logistic-regression selector or the benchmark evaluation pipeline. Browser storage is local to the browser profile and device; export backups that need to be preserved.
+
+## Reproducibility and data handling
+
+Reproducibility is treated as an explicit engineering requirement, not inferred from a passing test or notebook execution.
+
+### What is available
+
+- Versioned notebooks and result reports.
+- A Python package with unit tests and continuous-integration workflows.
+- Run manifests, checksums, configuration records, and a local SQLite run registry for supported pipeline runs.
+- Aggregate result artifacts and validation scripts.
+- A Stage C follow-up with pinned dataset revisions and SHA-256 records.
+- A Stage C artifact audit reporting **54 PASS, 3 WARNING, 0 FAIL**.
+
+### What is not yet complete
+
+- Stage B's exact source-dataset checksum and privacy-safe per-question export are absent from the committed release.
+- The Stage C artifact audit is not an independent rerun; its remaining warnings include independent budget reconstruction and end-to-end evidence-mapping checks.
+- A clean, independently executed reproduction has not been established.
+- Some reported experiments use a word-count proxy rather than exact tokenizer accounting.
+- Conversation-level dependence remains a concern where inference resamples questions rather than conversations.
+
+See the [reproducibility audit](MemWeave/docs/reproducibility/REPRODUCIBILITY_AUDIT.md), [Stage B provenance inventory](MemWeave/results/final_locked_test/data_provenance.md), and [Stage C follow-up report](MemWeave/results/followup_2026/README.md).
+
+### Privacy and licensing
+
+Raw benchmark conversations, questions, answers, and text-bearing intermediate outputs must not be committed or redistributed unless dataset terms, attribution, and privacy requirements have been reviewed. The repository previously withdrew a text-bearing research archive from the current branch; removal from the current tree does not erase earlier Git history or copies already downloaded. See the [research archive content audit](MemWeave/docs/reproducibility/RESEARCH_ARCHIVE_CONTENT_AUDIT_2026-11-27.md).
+
+## Limitations and open research questions
+
+The current evidence supports continued investigation, not a claim that every component is solved.
+
+1. **Stage B/C reconciliation:** explain the difference between the 70.94% and 82.06% LongMemEval role-aware results without conflating runs.
+2. **Mechanism isolation:** the Stage C ablation attributes most of the observed gain to the message-similarity feature group; the independent contribution of every role feature is not established.
+
+
+A result at one stage does not automatically establish an improvement at later stages.
+
+## What is implemented
+
+| Component | Current capability | Research status |
 |---|---|---|
-| Critical | Reconcile Stage B/C implementation provenance | Establish a single auditable account of the historical result difference |
-| Critical | Complete mechanism-isolation experiments | Separate similarity, role, and scaling contributions |
-| High | Strengthen cluster-aware evaluation | Improve uncertainty estimates across conversations |
-| High | Publish privacy-safe result exports and manifests | Make the completed analyses easier to independently inspect |
-| High | Exact tokenizer-based retention budgets | Replace word-count proxies in the next controlled study |
-| High | Instrument the full memory lifecycle | Enable real MFAR traces across retention, retrieval, and answering |
+| Notebook experiments | Historical query-agnostic studies, role-aware evaluation, ablations, transfer and reader analyses | Executed studies with stage-specific limitations |
+| Python package | Installable package, CLI, configuration loading, experiment runner and run registry | Research tooling; extracted pipeline is not a full replacement for the canonical notebooks |
+| Evaluation utilities | Aggregate-artifact validation, metric helpers, provenance checks and browser annotation audits | Component-level validation |
+| Streamlit dashboard | Read-only aggregate results and local run-history inspection | Research dashboard |
+| FastAPI endpoints | Read-only research-result endpoints and optional local workspace API | Local-development capability; not deployed as a public backend |
+| Browser workspace | Transcript ingestion, heuristic retention, lexical retrieval, local persistence and JSON backup/import | Application prototype; not the trained research selector |
+| MFAR | Failure taxonomy, trace schema, retention adapter and runtime instrumentation components | Proposed framework with partial tooling; not validated end-to-end |
+| MW-ECS | Evidence-coverage selection objective and research specification | Proposed objective; implementation and empirical validation remain pending |
 
-## Repository navigation
+The [technical guide](MemWeave/README.md), [platform guide](MemWeave/PLATFORM_GUIDE.md), and [web application guide](MemWeave/WEB_APP_GUIDE.md) document the exact scope of each component.
 
-The default branch provides the project entry point. The expanded research branch contains the detailed follow-up studies and audit materials.
+## Quick start
 
-| Resource | What to find there |
+### Requirements
+
+- Python 3.10 or newer.
+- Git.
+- Optional: Streamlit for the dashboard; FastAPI and Uvicorn for the API.
+
+### Install the research package
+
+From the repository root:
+
+~~~bash
+python -m pip install -e "MemWeave[dev,research]"
+~~~
+
+Run the package tests:
+
+~~~bash
+pytest MemWeave/tests
+~~~
+
+Check the installed command:
+
+~~~bash
+memweave --version
+~~~
+
+### Validate the committed aggregate results
+
+~~~bash
+python MemWeave/scripts/validate_release.py
+~~~
+
+Or use the CLI configuration:
+
+~~~bash
+memweave evaluate --config MemWeave/configs/role_aware.yaml
+~~~
+
+**Important:** this command audits the consistency of committed aggregate artifacts. It does not retrain the selector, download benchmark data, recreate missing per-question predictions, or constitute an independent reproduction.
+
+### Launch the optional dashboard
+
+~~~bash
+python -m pip install -e "MemWeave[dev,dashboard,research]"
+memweave serve
+~~~
+
+### Run the optional local API
+
+~~~bash
+python -m pip install -e "MemWeave[api]"
+uvicorn api.app:app --app-dir MemWeave --reload
+~~~
+
+The API and dashboard run locally; GitHub Pages hosts only the static website. See the [platform guide](MemWeave/PLATFORM_GUIDE.md) for commands, endpoints, and run-registry details.
+
+## Interactive project
+
+The public website provides two complementary entry points:
+
+- **[Research portal](https://tishaaaaaaaaa5-sketch.github.io/memweavee/research.html):** research overview, experiment history, results, limitations, and an interactive selection-mechanism explorer.
+- **[Browser workspace](https://tishaaaaaaaaa5-sketch.github.io/memweavee/workspace.html):** paste a transcript, inspect heuristic retention decisions, search retained evidence, and export or import a JSON backup.
+
+The workspace stores its data in the visitor's browser. It does not upload conversation content to a MemWeave server. Its scoring and retrieval are transparent heuristics, not the trained logistic-regression selector or the benchmark evaluation pipeline. Browser storage is local to the browser profile and device; export backups that need to be preserved.
+
+## Reproducibility and data handling
+
+Reproducibility is treated as an explicit engineering requirement, not inferred from a passing test or notebook execution.
+
+### What is available
+
+- Versioned notebooks and result reports.
+- A Python package with unit tests and continuous-integration workflows.
+- Run manifests, checksums, configuration records, and a local SQLite run registry for supported pipeline runs.
+- Aggregate result artifacts and validation scripts.
+- A Stage C follow-up with pinned dataset revisions and SHA-256 records.
+- A Stage C artifact audit reporting **54 PASS, 3 WARNING, 0 FAIL**.
+
+### What is not yet complete
+
+- Stage B's exact source-dataset checksum and privacy-safe per-question export are absent from the committed release.
+- The Stage C artifact audit is not an independent rerun; its remaining warnings include independent budget reconstruction and end-to-end evidence-mapping checks.
+- A clean, independently executed reproduction has not been established.
+- Some reported experiments use a word-count proxy rather than exact tokenizer accounting.
+- Conversation-level dependence remains a concern where inference resamples questions rather than conversations.
+
+See the [reproducibility audit](MemWeave/docs/reproducibility/REPRODUCIBILITY_AUDIT.md), [Stage B provenance inventory](MemWeave/results/final_locked_test/data_provenance.md), and [Stage C follow-up report](MemWeave/results/followup_2026/README.md).
+
+### Privacy and licensing
+
+Raw benchmark conversations, questions, answers, and text-bearing intermediate outputs must not be committed or redistributed unless dataset terms, attribution, and privacy requirements have been reviewed. The repository previously withdrew a text-bearing research archive from the current branch; removal from the current tree does not erase earlier Git history or copies already downloaded. See the [research archive content audit](MemWeave/docs/reproducibility/RESEARCH_ARCHIVE_CONTENT_AUDIT_2026-11-27.md).
+
+## Limitations and open research questions
+
+The current evidence supports continued investigation, not a claim that every component is solved.
+
+1. **Stage B/C reconciliation:** explain the difference between the 70.94% and 82.06% LongMemEval role-aware results without conflating runs.
+2. **Mechanism isolation:** the final notebook uses question-conditioned TF-IDF similarity to individual messages, split by user/assistant role. The original comparison is against a question-blind baseline, so it does not isolate the benefit of role separation. Matched all-message TF-IDF, session TF-IDF, and BM25 controls remain required.
+
+3. **External validation:** LoCoMo transfer is promising but covers only ten conversation clusters.
+4. **Reader robustness:** the corrected reader study is exploratory and sensitive to context-packing choices.
+5. **Budget fidelity:** replace word-count proxies with exact tokenizer-based accounting where still used.
+6. **Cluster-aware inference:** use more independent conversations and cluster-level uncertainty estimates.
+7. **MFAR validation:** instrument construction, retention, retrieval, and answering in one real pipeline before claiming lifecycle diagnosis.
+8. **MW-ECS implementation:** turn the proposed evidence-coverage objective into a tested selector and evaluate it against aligned baselines.
+
+
+## Repository structure
+
+~~~text
+.
+├── MemWeave/
+│   ├── notebooks/       # Canonical and follow-up experiment notebooks
+│   ├── src/memweave/    # Python package and research tooling
+│   ├── tests/           # Package and audit tests
+│   ├── configs/         # Experiment and pipeline configurations
+│   ├── results/         # Reports, manifests, and aggregate outputs
+│   ├── docs/            # Method, instrumentation, and reproducibility docs
+│   ├── dashboard/       # Streamlit research dashboard
+│   └── api/             # Optional FastAPI application
+├── site/                # Static GitHub Pages research portal and workspace
+├── tests/               # Browser evidence-engine tests
+└── .github/workflows/   # CI, artifact validation, and Pages deployment
+~~~
+
+## Key research documents
+
+
+
+## Repository structure
+
+~~~text
+.
+├── MemWeave/
+│   ├── notebooks/       # Canonical and follow-up experiment notebooks
+│   ├── src/memweave/    # Python package and research tooling
+│   ├── tests/           # Package and audit tests
+│   ├── configs/         # Experiment and pipeline configurations
+│   ├── results/         # Reports, manifests, and aggregate outputs
+│   ├── docs/            # Method, instrumentation, and reproducibility docs
+│   ├── dashboard/       # Streamlit research dashboard
+│   └── api/             # Optional FastAPI application
+├── site/                # Static GitHub Pages research portal and workspace
+├── tests/               # Browser evidence-engine tests
+└── .github/workflows/   # CI, artifact validation, and Pages deployment
+~~~
+
+## Key research documents
+
+
+| Resource | Description |
 |---|---|
-| [Research branch](https://github.com/tishaaaaaaaaa5-sketch/memweavee/tree/research/memweave-followup-release) | Expanded notebooks, reports, schemas, scripts, and audit materials |
-| [Project guide](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/README.md) | Detailed project scope and research lineage |
-| [Notebook index](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/notebooks/README.md) | Canonical notebook sequence |
-| [Stage C results](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/results/followup_2026/README.md) | Regenerated LongMemEval, ablation, and LoCoMo transfer |
-| [Stage B/C reconstruction](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/results/stage_bc_2026-11-26/README.md) | Factorial contrasts and artifact cross-checks |
-| [Reproducibility audit](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/docs/reproducibility/REPRODUCIBILITY_AUDIT.md) | Provenance, validation status, and remaining release gates |
-| [MFAR design](https://github.com/tishaaaaaaaaa5-sketch/memweavee/blob/research/memweave-followup-release/MemWeave/docs/research/MFAR_ALGORITHM_DESIGN.md) | Proposed next-stage diagnostic framework |
+| [Project guide](MemWeave/README.md) | Research stages, notebooks, package commands and browser audit bridge |
+| [Notebook index](MemWeave/notebooks/README.md) | Canonical notebook sequence and execution guidance |
+| [Results index](MemWeave/results/README.md) | Directory of experimental reports and artifacts |
+| [Stage B locked-test report](MemWeave/results/final_locked_test/README.md) | Earlier 70.94% LongMemEval result and statistical audit |
+| [Stage C follow-up report](MemWeave/results/followup_2026/README.md) | Regenerated 82.06% result, ablations and LoCoMo transfer |
+| [Corrected reader-QA report](MemWeave/results/followup_2026/LOCOMO_END_TO_END_READER_QA_INITIAL_RESULTS.md) | Exploratory FLAN-T5-small downstream evaluation |
+| [Stage B/C reconciliation](MemWeave/results/stage_bc_2026-11-26/README.md) | Controlled reconstruction and implementation contrasts |
+| [Reproducibility audit](MemWeave/docs/reproducibility/REPRODUCIBILITY_AUDIT.md) | Missing provenance and requirements for a clean rerun |
+| [MFAR design](MemWeave/docs/research/MFAR_ALGORITHM_DESIGN.md) | Proposed memory-failure diagnosis framework |
+| [Platform guide](MemWeave/PLATFORM_GUIDE.md) | CLI, dashboard, API, run registry and browser audit |
+| [Web application guide](MemWeave/WEB_APP_GUIDE.md) | Browser workspace behavior, privacy and deployment boundaries |
 
 ## Citation
 
-MemWeave is an ongoing research project. A formal academic citation should be added once the manuscript's author list, title, venue or publication status, and year are finalized. Until then, cite the repository and identify the work as an ongoing research project.
+MemWeave is an ongoing research project and does not yet have a finalized publication citation. Until a manuscript and author list are finalized, cite the repository and identify the work as an ongoing research project.
 
 **Repository:** https://github.com/tishaaaaaaaaa5-sketch/memweavee
+
+**Current claim status:** the historical question-conditioned score is descriptive and exploratory; incremental role-awareness benefit is unestablished. See the [control protocol](MemWeave/docs/research/QUESTION_CONDITIONED_CONTROL_PROTOCOL.md).
 
 ---
 

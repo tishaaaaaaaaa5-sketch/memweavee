@@ -1,12 +1,12 @@
-# Final role-aware locked-test audit
+# Final question-conditioned scoring audit
 
 ## Executive summary
 
-This report documents the role-aware follow-up experiment in the executed `MemWeave-Final` notebook. It is a separate experimental stage from the v2.3 corrected-inference comparison with `low_novelty`.
+This report documents a question-conditioned message-scoring experiment in the executed `MemWeave-Final` notebook. The augmented feature bundle uses TF-IDF cosine similarity between each evaluation question and individual candidate messages, aggregated separately for user and assistant messages. It is a separate experimental stage from the v2.3 corrected-inference comparison with `low_novelty`.
 
-On 235 held-out questions in the `same_pipeline` pool, adding six message-role-aware features to the baseline feature set increased 10%-budget evidence recall from 0.404184 to 0.709433. The paired improvement was 0.305248 (30.52 percentage points), with a question-level paired bootstrap 95% confidence interval of [0.252979, 0.359574].
+On 235 held-out questions in the `same_pipeline` pool, adding six question-conditioned message features (four role-partitioned question-to-message similarity aggregates and two message counts) to the question-blind baseline increased 10%-budget evidence recall from 0.404184 to 0.709433. This comparison does not isolate the effect of role separation. The paired improvement was 0.305248 (30.52 percentage points), with a question-level paired bootstrap 95% confidence interval of [0.252979, 0.359574].
 
-This is a promising held-out result on one LongMemEval-S split. It does not establish independent-benchmark generalization, causal attribution to individual role features, or improved end-to-end answer accuracy.
+This is a historical held-out comparison on one LongMemEval-S split. Because the baseline does not see the question while the augmented scorer does, the observed difference is confounded by query-conditioned lexical relevance. It does not establish an incremental benefit from role separation, query-agnostic memory retention, independent-benchmark generalization, or improved end-to-end answer accuracy. The test split has been examined under multiple configurations and must remain exploratory for future work.
 
 ## Frozen evaluation configuration
 
@@ -102,3 +102,10 @@ The notebook reports writing these per-question exports in the Kaggle working di
 - `memweave_role_aware_audit_manifest.json`
 
 The three raw files themselves were not present in the uploaded notebook/output archive used for this repository update. The question-level CSV has therefore not been fabricated or inferred from aggregate statistics. The committed CSV is a **question-type aggregate**, not a per-question raw export. See `data_provenance.md` for the exact inventory and the recommended privacy-preserving export schema. A full per-question reproduction package remains incomplete until the original exports and their checksums are recovered or regenerated from the source dataset.
+
+
+## Corrected interpretation and required controls
+
+The experiment should be described as **question-conditioned, role-partitioned message scoring**, not query-agnostic role-aware memory retention. The evaluation question is explicitly included in the TF-IDF corpus and compared with each candidate message. The primary mechanism comparison is role-partitioned question-to-message similarity versus the same similarity aggregated over all messages without role labels. Direct question-to-session TF-IDF and BM25 are also required retrieval controls. See [the control protocol](../../docs/research/QUESTION_CONDITIONED_CONTROL_PROTOCOL.md).
+
+No controls were executed as part of this documentation correction. Aggregate arithmetic checks are not a computational rerun.
