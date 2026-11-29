@@ -180,6 +180,13 @@ Links:
 
 **Provisional gap to investigate:** a rigorous, query-agnostic, exact-token-budget study that jointly traces source evidence through construction, compression, retrieval, and answer generation, while isolating the incremental value of role/coverage/redundancy signals under controlled raw-history and memory-system baselines. This is a candidate gap, not yet a verified claim of priority or novelty.
 
+## 8. Existing MemWeave evidence: status and guardrails
+
+The repository currently documents:
+- Stage B: 235 TEST questions; 0.4042 baseline vs 0.7094 role-aware evidence recall; 10% word-count proxy.
+- Stage C: separate regenerated run; 0.404184 baseline vs 0.820638 role-aware evidence recall; 10% word-count proxy; paired bootstrap 95% CI [0.358723, 0.474184].
+- Stage C ablation: the message-similarity group accounts for most of the observed measured gain. This prevents attributing the full result to role-awareness.
+
 ## 7A. Claim boundary for the final question-conditioned experiment
 
 The final notebook's message-level TF-IDF feature builder explicitly uses the evaluation question as the query document and compares it with each candidate message. The four similarity aggregates are then split by user/assistant role; two message-count features are appended. This is query-conditioned candidate scoring, not query-agnostic memory construction.
@@ -194,6 +201,7 @@ The repository currently documents:
 - Stage B: 235 TEST questions; 0.4042 question-blind baseline vs 0.7094 question-conditioned augmented scorer; 10% word-count proxy. This is not an isolated role effect.
 - Stage C: separate regenerated run; 0.404184 question-blind baseline vs 0.820638 question-conditioned augmented scorer; 10% word-count proxy; paired bootstrap 95% CI [0.358723, 0.474184]. This is not an isolated role effect.
 - Stage C ablation: the message-similarity group accounts for most of the observed measured gain. The existing comparison does not isolate whether splitting similarity by role adds value.
+
 - Preliminary frozen LongMemEval-to-LoCoMo transfer: 10 conversation clusters; promising but insufficient to claim definitive independent replication.
 - Stage C audit: 54 PASS, 3 WARNING, 0 FAIL; warnings include independent budget reconstruction, end-to-end evidence mapping, and independent replication.
 
