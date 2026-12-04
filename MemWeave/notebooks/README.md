@@ -13,10 +13,10 @@ This directory contains the canonical notebook sequence for MemWeave. The projec
 
 ## Research follow-up notebooks (separate from the canonical sequence)
 
-- `05_MemWeave_Kaggle_Followup.ipynb` — role-aware follow-up analyses, LoCoMo transfer summaries, feature ablation tables and final artifact-consistency audit. Its saved outputs are historical records; rerun only with the exact datasets and environment recorded in its manifest.
+- `05_MemWeave_Kaggle_Followup.ipynb` — Stage C question-conditioned follow-up, feature ablations and frozen LoCoMo transfer. This repository copy has saved outputs cleared for privacy; aggregate results and the 54 PASS / 3 WARNING / 0 FAIL artifact-audit summary are documented separately. Rerun only with the exact datasets and environment recorded in its manifest.
 - `06_Stage_BC_Controlled_Reconciliation.ipynb` — controlled Stage B/C reconciliation workflow and provenance checks. It does not retroactively make Stage B and Stage C results interchangeable.
 
-These are supplemental research notebooks and do not replace notebooks 00–04 or claim independent replication.
+These are supplemental research notebooks and do not replace notebooks 00–04 or claim independent replication. The Stage B/C role-aware follow-up uses question-conditioned question-to-message similarity; comparisons against a question-blind baseline do not isolate the contribution of speaker-role separation. The Stage C result is a separate historical run, not an independent replication.
 
 ## Current role-aware evaluation
 

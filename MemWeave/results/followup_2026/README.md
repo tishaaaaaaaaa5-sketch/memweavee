@@ -6,7 +6,7 @@
 
 ## Executive summary
 
-The supplied executed Kaggle notebook regenerated the privacy-safe per-question LongMemEval export, recorded immutable dataset provenance, ran feature ablations, and evaluated models frozen on LongMemEval DEV data against LoCoMo.
+The Kaggle run regenerated the privacy-safe per-question LongMemEval export, recorded immutable dataset provenance, ran feature ablations, and evaluated models frozen on LongMemEval DEV data against LoCoMo. The notebook source is committed with saved cell outputs cleared for privacy; this repository copy is not a fresh execution record.
 
 The final notebook audit reported **54 PASS, 3 WARNING, 0 FAIL**. This is an artifact-integrity audit, not proof of end-to-end independent reproduction. The remaining warnings concern independent budget reconstruction, end-to-end evidence mapping, and independent replication.
 
@@ -91,11 +91,4 @@ The supplied notebook reports that it generated:
 - `locomo_per_conversation_speaker_b_user.csv`
 - `locomo_frozen_validation_summary.csv`
 
-The supplied ZIP export is preserved at `../artifacts/2026-11-26/MemWeave_Research_Artifacts.zip`. Its notebook export cell reports 52 archived files and a passing ZIP integrity check; independently verify every manifest entry and complete privacy review before treating the bundle as release-certified. The notebook itself should be committed as an executed, privacy-reviewed notebook after removing obsolete/debug audit outputs.
-
-
-## End-to-end reader QA — implemented, awaiting execution
-
-Notebook 05 now contains a predeclared reader evaluation that tests whether the frozen role-aware selector improves generated answer quality, rather than only evidence retention. It uses the pinned LoCoMo dataset, a fixed google/flan-t5-small reader, up to 20 answerable evidence-annotated questions per conversation, and exact tokenizer-counted 10% storage budgets. The primary comparison is role-aware versus baseline; recency and question-only are controls. Exact match and token F1 are scored, with paired bootstrap resampling over conversation clusters.
-
-This is a new answer-quality endpoint, but **not untouched independent confirmation**: LoCoMo was already used for selector-transfer analysis and has only ten conversation clusters. The protocol and limitations are in [END_TO_END_READER_QA_PROTOCOL.md](END_TO_END_READER_QA_PROTOCOL.md). Results remain pending until the Kaggle cell is executed.
+These CSV/JSON outputs were not included as separate files in the handoff. They remain a release blocker until exported from the Kaggle working directory, checksum-verified, and privacy-reviewed. The committed notebook is a source-only copy with saved outputs removed; it must not be described as a fully artifact-complete or independently reproduced release.
