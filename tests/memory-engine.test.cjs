@@ -60,7 +60,7 @@ assert.equal(exact.optimal, true, "small additive-score budgets use exact DP");
 assert.equal(exact.usedWords, 9);
 assert.deepEqual(exact.selected.map(x=>x.id), ["a","b"], "exact knapsack chooses the maximum total score feasible subset");
 // Selection traces expose distinct, correctly dimensioned quantities:
- // raw utility, utility per word, and the actual greedy priority used by each policy.
+// raw utility, utility per word, and the actual greedy priority used by each policy.
 const traceCoverage = Engine.selectCandidates(scored, budget, { mode: "coverage", lambda: .25 });
 for (const step of traceCoverage.trace) {
   assert.ok(Math.abs(step.marginalUtilityPerWord - step.utility / step.words) < 1e-12,
@@ -180,3 +180,5 @@ assert.equal(untrusted.items[0].features.novelty,undefined,"out-of-range feature
 assert.equal(untrusted.items[0].facet,undefined,"unknown facets are discarded");
 assert.ok(!untrusted.items[0].text.includes("\\u0000"),"control characters are removed from imported text");
 console.log("MemWeave safe-file validation tests passed.");
+
+// End of selection-trace regression coverage.
